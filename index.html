@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f131a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Tan Làm</title>
+<style>
+:root{
+  --bg:#0c1016;--bg2:#121722;--card:#171d28;--card2:#1e2633;--text:#f5f7fb;
+  --muted:#98a3b4;--line:#2a3342;--accent:#8bd3ff;--green:#76e2a0;--yellow:#ffd278;
+  --shadow:0 20px 60px rgba(0,0,0,.28);
+}
+body.light{
+  --bg:#eef3f8;--bg2:#f7f9fc;--card:#ffffff;--card2:#f3f6fa;--text:#151a22;
+  --muted:#6f7b8c;--line:#dde4ec;--shadow:0 16px 40px rgba(55,70,90,.12);
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  background:radial-gradient(circle at 20% 0%,rgba(80,140,210,.18) 0,transparent 30%),
+             linear-gradient(180deg,var(--bg),var(--bg2));
+}
+button,input{font:inherit}
+.app{max-width:540px;margin:auto;padding:18px 16px 38px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.brand{font-weight:850;letter-spacing:-.02em;font-size:20px}.brand span{color:var(--accent)}
+.icon-btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;min-width:42px;height:42px;padding:0 12px;box-shadow:var(--shadow)}
+.hero{border-radius:28px;padding:24px 20px;background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);box-shadow:var(--shadow)}
+.eyebrow{font-size:13px;color:var(--muted);margin-bottom:7px}
+.countdown{font-size:clamp(48px,14vw,74px);line-height:1;font-weight:900;letter-spacing:-.055em;margin:9px 0 15px}
+.status{display:flex;align-items:center;gap:9px;font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green)}
+.message{color:var(--muted);font-size:13px;margin-top:9px}
+.progress-wrap{margin-top:24px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.small{font-size:12px;color:var(--muted)}
+.track{height:10px;background:var(--card2);border-radius:999px;overflow:hidden;margin-top:9px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:999px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.card .k{font-size:12px;color:var(--muted);margin-bottom:6px}.card .v{font-size:20px;font-weight:800}.card.wide{grid-column:1/-1}
+.section{margin-top:20px}.section-title{font-weight:800;font-size:14px;margin-bottom:10px}
+.settings,.actions,.punch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,input{width:100%;border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:15px;padding:13px;outline:none}
+button{font-weight:750}.primary{background:var(--text);color:var(--bg)}
+.log{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.log-row{display:flex;justify-content:space-between;padding:13px 15px;border-bottom:1px solid var(--line);font-size:13px}.log-row:last-child{border-bottom:none}
+.muted,.note{color:var(--muted)}.note{font-size:11px;line-height:1.5;margin-top:9px}
+.badge{display:inline-flex;padding:5px 9px;border-radius:999px;background:var(--card2);font-size:11px;color:var(--muted);border:1px solid var(--line)}
+.footer{text-align:center;color:var(--muted);opacity:.6;font-size:11px;margin-top:25px}
+.install{margin-top:12px;display:none}
+@media(max-width:360px){.cards,.settings,.actions,.punch{grid-template-columns:1fr}.card.wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><div class="brand">Tan<span>Làm</span></div><button class="icon-btn" id="themeBtn">☀️</button></div>
+
+  <section class="hero">
+    <div class="row"><div class="eyebrow" id="headline">Còn lại đến giờ tan làm</div><div class="badge" id="nowClock">--:--:--</div></div>
+    <div class="countdown" id="countdown">00:00:00</div>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">Đang tính...</span></div>
+    <div class="message" id="message"></div>
+    <div class="progress-wrap"><div class="row small"><span>Tiến độ ca làm</span><span id="percent">0%</span></div><div class="track"><div class="bar" id="bar"></div></div></div>
+  </section>
+
+  <button class="primary install" id="installBtn">➕ Thêm Tan Làm vào màn hình chính</button>
+
+  <div class="cards">
+    <div class="card"><div class="k">Đã làm hôm nay</div><div class="v" id="worked">0h 00m</div></div>
+    <div class="card"><div class="k">Còn đến cuối tuần</div><div class="v" id="weekend">--</div></div>
+    <div class="card"><div class="k">Giờ nghỉ trưa</div><div class="v" id="lunchLabel">12:00</div></div>
+    <div class="card"><div class="k">Ngày hôm nay</div><div class="v" id="dateLabel">--/--</div></div>
+    <div class="card wide"><div class="k">Thông tin ca</div><div class="row"><div class="v" id="shiftLabel">08:00 → 17:00</div><div class="badge" id="shiftHours">9h</div></div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Chấm công nhanh</div>
+    <div class="punch"><button id="checkInBtn">🟢 Vào làm</button><button id="checkOutBtn">🔴 Tan làm</button></div>
+    <div class="log" id="logBox"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Cài đặt giờ làm</div>
+    <div class="settings">
+      <input type="time" id="startTime"><input type="time" id="endTime">
+      <input type="time" id="lunchTime"><input type="time" id="lunchEndTime">
+    </div>
+    <div class="actions" style="margin-top:10px"><button class="primary" id="saveBtn">Lưu</button><button id="resetBtn">Mặc định</button></div>
+    <div class="note">App chạy offline sau lần mở đầu tiên. Dữ liệu chỉ lưu trên máy.</div>
+  </div>
+  <div class="footer">Một ngày rồi cũng sẽ tan làm ☕</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const defaults={start:'08:00',end:'17:00',lunch:'12:00',lunchEnd:'13:00'};
+let cfg={start:localStorage.getItem('workStart')||defaults.start,end:localStorage.getItem('workEnd')||defaults.end,lunch:localStorage.getItem('lunchStart')||defaults.lunch,lunchEnd:localStorage.getItem('lunchEnd')||defaults.lunchEnd};
+
+function today(hm,b=new Date()){const [h,m]=hm.split(':').map(Number);const d=new Date(b);d.setHours(h,m,0,0);return d}
+function dur(ms){ms=Math.max(0,ms);let s=Math.floor(ms/1000);let h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60;return [h,m,x].map(v=>String(v).padStart(2,'0')).join(':')}
+function hm(ms){let m=Math.floor(Math.max(0,ms)/60000);return `${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`}
+function dateKey(){return new Date().toISOString().slice(0,10)}
+function apply(){startTime.value=cfg.start;endTime.value=cfg.end;lunchTime.value=cfg.lunch;lunchEndTime.value=cfg.lunchEnd;lunchLabel.textContent=cfg.lunch;shiftLabel.textContent=`${cfg.start} → ${cfg.end}`;shiftHours.textContent=(((today(cfg.end)-today(cfg.start))/3600000)).toFixed(1).replace('.0','')+'h'}
+function worked(now,st,en,ls,le){if(now<=st)return 0;let u=Math.min(now,en),ms=u-st;if(u>ls)ms-=Math.max(0,Math.min(u,le)-ls);return Math.max(0,ms)}
+function update(){
+ const now=new Date(),st=today(cfg.start,now),en=today(cfg.end,now),ls=today(cfg.lunch,now),le=today(cfg.lunchEnd,now);
+ nowClock.textContent=now.toLocaleTimeString('vi-VN',{hour12:false});dateLabel.textContent=now.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'});
+ const d=now.getDay();weekend.textContent=d===6?'Hôm nay 🎉':d===0?'Ngày mai':`${6-d} ngày`;
+ const total=(en-st)-Math.max(0,le-ls),w=worked(now,st,en,ls,le);let p=Math.max(0,Math.min(100,total?w/total*100:0));
+ if(now<st){headline.textContent='Còn đến giờ vào làm';countdown.textContent=dur(st-now);statusText.textContent='Chưa bắt đầu ca';dot.style.background='var(--accent)'}
+ else if(now>=ls&&now<le){headline.textContent='Còn lại giờ nghỉ trưa';countdown.textContent=dur(le-now);statusText.textContent='Đang nghỉ trưa 🍜';dot.style.background='var(--yellow)'}
+ else if(now<en){headline.textContent='Còn lại đến giờ tan làm';countdown.textContent=dur(en-now);statusText.textContent='Đang trong giờ làm';dot.style.background='var(--green)'}
+ else{headline.textContent='Hết giờ rồi 🎉';countdown.textContent='00:00:00';statusText.textContent='Tan làm thôi!';p=100}
+ bar.style.width=p+'%';percent.textContent=Math.floor(p)+'%';document.getElementById('worked').textContent=hm(w);
+}
+function save(){for(const [k,v] of Object.entries(cfg)){localStorage.setItem(k==='start'?'workStart':k==='end'?'workEnd':k==='lunch'?'lunchStart':'lunchEnd',v)}}
+function loadLog(){const x=JSON.parse(localStorage.getItem('attendance_'+dateKey())||'{}');logBox.innerHTML=(x.in?`<div class="log-row"><span>🟢 Vào làm</span><b>${x.in}</b></div>`:'')+(x.out?`<div class="log-row"><span>🔴 Tan làm</span><b>${x.out}</b></div>`:'')||'<div class="log-row"><span class="muted">Chưa có dữ liệu hôm nay</span><span>—</span></div>'}
+function punch(t){const k='attendance_'+dateKey(),x=JSON.parse(localStorage.getItem(k)||'{}');x[t]=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false});localStorage.setItem(k,JSON.stringify(x));loadLog()}
+checkInBtn.onclick=()=>punch('in');checkOutBtn.onclick=()=>punch('out');
+saveBtn.onclick=()=>{cfg={start:startTime.value,end:endTime.value,lunch:lunchTime.value,lunchEnd:lunchEndTime.value};save();apply();update()}
+resetBtn.onclick=()=>{cfg={...defaults};save();apply();update()}
+if(localStorage.getItem('theme')==='light')document.body.classList.add('light');
+themeBtn.onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('theme',document.body.classList.contains('light')?'light':'dark');themeBtn.textContent=document.body.classList.contains('light')?'🌙':'☀️'}
+themeBtn.textContent=document.body.classList.contains('light')?'🌙':'☀️';
+message.textContent=['Cố lên, sắp được về rồi.','Đừng tự tạo thêm việc 😌','17:00 đang tiến về phía bạn.'][new Date().getDate()%3];
+
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installBtn.style.display='block'});
+installBtn.onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installBtn.style.display='none'};
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js')}
+apply();loadLog();update();setInterval(update,1000);
+</script>
+</body>
+</html>
